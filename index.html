@@ -1552,6 +1552,14 @@
       }
       [data-reveal] { opacity: 1 !important; transform: none !important; }
     }
+  
+    /* إصلاح ظهور الصفحة الفاضية على الموبايل */
+    .site-shell,.cover-wrap,.avatar-holder,.name-line,.role-text{animation:none}
+    [data-reveal]{opacity:1;transform:none}
+    @media (max-width:680px),(hover:none){
+      .bg-orbs,body::after{display:none}
+      .profile-top,.cover-badge,.cover-change-tip{backdrop-filter:none;-webkit-backdrop-filter:none}
+    }
   </style>
 </head>
 <body>
