@@ -1560,6 +1560,8 @@
       .bg-orbs,body::after{display:none}
       .profile-top,.cover-badge,.cover-change-tip{backdrop-filter:none;-webkit-backdrop-filter:none}
     }
+    .app-admin { display: none !important; cursor: pointer; font-family: inherit; }
+    body.admin-unlocked .app-admin { display: inline-flex !important; }
   </style>
 </head>
 <body>
@@ -1915,8 +1917,24 @@
             التطبيقات
           </h4>
 
-          <div class="empty-state">
-            قريباً... يتم العمل على تطبيقات جديدة، وسيتم إضافتها هنا فور الانتهاء منها.
+          <div class="project-grid">
+            <article class="project-card">
+              <span class="glow" aria-hidden="true"></span>
+              <div class="project-thumb" id="appThumb" title="صورة اللعبة">
+                <img id="appImg" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500'><rect width='800' height='500' fill='%23100d1d'/><path d='M370 180L150 500M430 180L650 500M400 220v50M400 320v80' stroke='%239d7dff' stroke-width='10' fill='none'/><text x='400' y='130' text-anchor='middle' font-family='sans-serif' font-size='80' font-weight='bold' fill='%2322d3ee'>Neon Racer</text></svg>" alt="لعبة Neon Racer">
+                <div class="project-img-change-tip"><span>تغيير صورة اللعبة</span></div>
+                <input type="file" id="appImgInput" accept="image/*" hidden>
+              </div>
+              <div class="project-content">
+                <h4>Neon Racer — لعبة سباق</h4>
+                <p>لعبة سباق بأجواء النيون لموبايلات أندرويد. حمّل التطبيق وثبّته وابدأ السباق.</p>
+                <div class="project-actions">
+                  <a href="app.apk" download="NeonRacer.apk" class="btn-visit">تنزيل التطبيق</a>
+                  <button type="button" class="btn-visit app-admin" id="appUploadBtn">رفع ملف التطبيق</button>
+                  <input type="file" id="appFileInput" hidden>
+                </div>
+              </div>
+            </article>
           </div>
         </section>
 
@@ -2410,6 +2428,66 @@
           showToast('تم حفظ صورة الموقع بنجاح');
         });
         projectFileInput.value = '';
+      });
+
+      /* ==========================================
+         قسم التطبيق: الصورة ورفع الملف
+         ========================================== */
+      const LS_APP_IMG = 'site_app_image';
+      const appImg = document.getElementById('appImg');
+      const appImgInput = document.getElementById('appImgInput');
+      const appFileInput = document.getElementById('appFileInput');
+      const appUploadBtn = document.getElementById('appUploadBtn');
+      const isAdmin = () => document.body.classList.contains('admin-unlocked');
+
+      loadFromStorage(LS_APP_IMG).then((v) => { if (v) appImg.src = v; });
+      document.getElementById('appThumb').addEventListener('click', (e) => {
+        if (isAdmin() && e.target !== appImgInput) appImgInput.click();
+      });
+      appImgInput.addEventListener('change', () => {
+        const file = appImgInput.files[0];
+        if (!isAdmin() || !file) return;
+        compressImage(file, 1200, 750, 0.86, async (dataUrl) => {
+          appImg.src = dataUrl;
+          await saveToStorage(LS_APP_IMG, dataUrl);
+          showToast('تم حفظ صورة اللعبة');
+        });
+        appImgInput.value = '';
+      });
+
+      /* الرفع يتم على GitHub بمفتاح المالك، ولا يُكتب المفتاح داخل الكود */
+      const APK_API = 'https://api.github.com/repos/manko1pan/ayman-an-nasser/contents/app.apk';
+      appUploadBtn.addEventListener('click', () => { if (isAdmin()) appFileInput.click(); });
+      appFileInput.addEventListener('change', async () => {
+        const file = appFileInput.files[0];
+        appFileInput.value = '';
+        if (!isAdmin() || !file) return;
+        if (!/\.apk$/i.test(file.name)) return alert('اختر ملف بصيغة apk');
+        const token = localStorage.getItem('gh_token') || (prompt('الصق مفتاح GitHub (مرة واحدة على هذا الموبايل):') || '').trim();
+        if (!token) return;
+        appUploadBtn.disabled = true;
+        appUploadBtn.textContent = 'جارٍ الرفع...';
+        try {
+          const headers = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' };
+          const old = await fetch(APK_API, { headers, cache: 'no-store' });
+          if (!old.ok && old.status !== 404) throw old.status;
+          const sha = old.ok ? (await old.json()).sha : undefined;
+          const content = await new Promise((ok, no) => {
+            const r = new FileReader();
+            r.onload = () => ok(r.result.split(',')[1]);
+            r.onerror = no;
+            r.readAsDataURL(file);
+          });
+          const res = await fetch(APK_API, { method: 'PUT', headers, body: JSON.stringify({ message: 'تحديث التطبيق', content, sha }) });
+          if (!res.ok) throw res.status;
+          localStorage.setItem('gh_token', token);
+          alert('تم الرفع. انتظر دقيقتين ليظهر الملف الجديد.');
+        } catch (e) {
+          if (e === 401 || e === 403) localStorage.removeItem('gh_token');
+          alert('فشل الرفع (' + (e.message || e) + '). تأكد من المفتاح وصلاحياته.');
+        }
+        appUploadBtn.disabled = false;
+        appUploadBtn.textContent = 'رفع ملف التطبيق';
       });
 
       /* ==========================================
