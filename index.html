@@ -1657,6 +1657,12 @@
     .desc-count { font-size: .72rem; color: var(--muted); text-align: left; }
     .desc-actions { display: flex; gap: 10px; margin-top: 8px; }
     .desc-actions .save { background: #2563eb; border-color: #2563eb; }
+  
+    /* اسم التطبيق واضح ومفصول عن اسم المطوّر */
+    .store-card .store-title { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; flex: 1; }
+    .store-card .store-title h4 { align-self: stretch; margin: 0; font-family: 'Cairo', sans-serif; font-size: 1.65rem; font-weight: 900; line-height: 1.6; text-align: right; overflow-wrap: anywhere; }
+    .store-card .store-dev { margin: 0; font-size: 0.74rem; font-weight: 700; line-height: 1.5; direction: ltr; padding: 2px 10px; border-radius: 99px; background: rgba(56,189,248,.1); border: 1px solid rgba(56,189,248,.25); }
+    @media (max-width: 400px) { .store-card .store-title h4 { font-size: 1.45rem; } }
   </style>
 </head>
 <body>
