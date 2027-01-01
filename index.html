@@ -1562,6 +1562,93 @@
     }
     .app-admin { display: none !important; cursor: pointer; font-family: inherit; }
     body.admin-unlocked .app-admin { display: inline-flex !important; }
+
+    /* ==========================================================
+       صفحة التطبيق على شكل متجر
+       ========================================================== */
+    .store-card { text-align: right; }
+    .store-head { display: flex; align-items: center; gap: 16px; padding: 22px 22px 16px; }
+    .store-icon {
+      width: 88px; height: 88px; flex-shrink: 0;
+      border-radius: 22px; padding: 10px;
+      background: linear-gradient(145deg, #241452, #0b1029 60%, #06263a);
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      box-shadow: 0 14px 30px rgba(139, 92, 246, 0.3);
+    }
+    .store-icon svg { width: 100%; height: 100%; display: block; }
+    .store-title { min-width: 0; }
+    .store-title h4 {
+      font-family: 'Inter', sans-serif;
+      font-size: 1.4rem; font-weight: 900; color: #fff;
+      line-height: 1.3; text-align: right;
+    }
+    .store-dev { display: block; font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 800; color: #7dd3fc; }
+    .store-title small { display: block; margin-top: 2px; font-size: 0.78rem; color: var(--muted); }
+
+    .store-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      list-style: none; margin: 0 22px; padding: 12px 0;
+      border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+      text-align: center;
+    }
+    .store-stats li + li { border-right: 1px solid var(--line); }
+    .store-stats strong { display: block; font-size: 0.9rem; font-weight: 800; color: #fff; }
+    .store-stats span { display: block; font-size: 0.7rem; color: var(--muted); }
+
+    .store-actions { padding: 16px 22px; }
+    .store-actions .btn-visit { flex: 1 1 100%; justify-content: center; padding: 13px 22px; border: none; cursor: pointer; font-size: 0.95rem; }
+    .store-actions .btn-visit svg { width: 18px; height: 18px; }
+
+    .project-thumb.store-banner {
+      width: auto; height: auto; aspect-ratio: 16 / 10;
+      margin: 0 22px; border-radius: 16px; border: 1px solid var(--line);
+    }
+    .store-banner::after { display: none; }
+
+    .store-about { padding: 18px 22px 22px; }
+    .store-about h5 { font-size: 0.98rem; font-weight: 800; color: #fff; margin-bottom: 6px; }
+    .store-about p { font-size: 0.87rem; line-height: 1.9; color: var(--text-soft); margin-bottom: 14px; }
+    .store-steps { border: 1px solid var(--line); border-radius: 13px; background: rgba(255, 255, 255, 0.025); }
+    .store-steps summary { cursor: pointer; padding: 11px 14px; font-size: 0.86rem; font-weight: 800; color: #fff; }
+    .store-steps ol { padding: 0 34px 12px 14px; font-size: 0.82rem; line-height: 2; color: var(--text-soft); }
+
+    @media (max-width: 400px) {
+      .store-icon { width: 74px; height: 74px; border-radius: 19px; }
+      .store-title h4 { font-size: 1.2rem; }
+    }
+
+    /* إلغاء الخط الملون أعلى الصفحة */
+    .scroll-progress, .site-shell::before { display: none; }
+
+    /* إلغاء تكبير الصور */
+    .cover-wrap:hover .cover-media,
+    .project-card:hover .project-thumb img,
+    body.admin-unlocked .avatar-holder:hover { transform: none; }
+
+    /* إلغاء اللون اللي بيظهر عند الضغط على كروت الأعمال */
+    .project-card .glow { display: none; }
+    .project-card:hover { transform: none; border-color: var(--line); box-shadow: none; }
+
+    /* أيقونة التطبيق */
+    .store-icon { position: relative; overflow: hidden; }
+    .store-icon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .store-icon img[hidden] { display: none; }
+    body.admin-unlocked .store-icon { cursor: pointer; }
+    body.admin-unlocked .store-icon::after {
+      content: "تغيير"; position: absolute; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.75); color: #fff; font-size: 0.7rem; font-weight: 800; text-align: center;
+    }
+
+    /* معرض صور طويلة */
+    .shots { display: flex; gap: 12px; overflow-x: auto; padding: 0 22px 10px; scroll-snap-type: x proximity; scroll-padding: 0 22px; user-select: none; }
+    .shots .shot, .shot-add {
+      position: relative; flex: 0 0 160px; width: 160px; height: auto; aspect-ratio: 9 / 16;
+      border-radius: 14px; border: 1px solid var(--line); overflow: hidden; scroll-snap-align: start;
+    }
+    .shots .shot::after { display: none; }
+    .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .shot-add { align-items: center; justify-content: center; background: rgba(255,255,255,0.03); border-style: dashed; color: #7dd3fc; font-weight: 800; font-size: 0.85rem; }
+    .shot-del { position: absolute; top: 6px; left: 6px; z-index: 6; width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(220, 38, 38, 0.92); color: #fff; font-size: 1.1rem; }
   </style>
 </head>
 <body>
@@ -1917,25 +2004,69 @@
             التطبيقات
           </h4>
 
-          <div class="project-grid">
-            <article class="project-card">
-              <span class="glow" aria-hidden="true"></span>
-              <div class="project-thumb" id="appThumb" title="صورة اللعبة">
-                <img id="appImg" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500'><rect width='800' height='500' fill='%23100d1d'/><path d='M370 180L150 500M430 180L650 500M400 220v50M400 320v80' stroke='%239d7dff' stroke-width='10' fill='none'/><text x='400' y='130' text-anchor='middle' font-family='sans-serif' font-size='80' font-weight='bold' fill='%2322d3ee'>Neon Racer</text></svg>" alt="لعبة Neon Racer">
-                <div class="project-img-change-tip"><span>تغيير صورة اللعبة</span></div>
+          <article class="project-card store-card">
+            <span class="glow" aria-hidden="true"></span>
+
+            <!-- رأس صفحة المتجر: الأيقونة والاسم -->
+            <div class="store-head">
+              <div class="store-icon" id="appIconBox" title="أيقونة التطبيق">
+                <svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M27 14 10 54M37 14l17 40" stroke="#a78bfa" stroke-width="4"/>
+                  <path d="M32 20v6M32 34v7M32 49v6" stroke="#22d3ee" stroke-width="4"/>
+                </svg>
+                <img id="appIconImg" alt="أيقونة Neon Racer" hidden>
+              </div>
+              <input type="file" id="appIconInput" accept="image/*" hidden>
+              <div class="store-title">
+                <h4 dir="ltr">Neon Racer</h4>
+                <span class="store-dev">manko1pan</span>
+                <small>لعبة سباق بأجواء النيون</small>
+              </div>
+            </div>
+
+            <ul class="store-stats">
+              <li><strong>سباق</strong><span>الفئة</span></li>
+              <li><strong>Android</strong><span>النظام</span></li>
+              <li><strong>APK</strong><span>نوع الملف</span></li>
+            </ul>
+
+            <div class="project-actions store-actions">
+              <a href="app.apk" download="NeonRacer.apk" class="btn-visit store-install">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3v12M7 11l5 5 5-5M4 21h16"/>
+                </svg>
+                تنزيل التطبيق
+              </a>
+              <button type="button" class="btn-visit app-admin" id="appUploadBtn">رفع ملف التطبيق</button>
+              <input type="file" id="appFileInput" hidden>
+            </div>
+
+            <!-- صور اللعبة (طويلة زي المتجر، اسحب يمين وشمال) -->
+            <div class="shots" id="appShots">
+              <div class="project-thumb shot" id="appThumb" title="صورة اللعبة">
+                <img id="appImg" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 540 960'><rect width='540' height='960' fill='%23100d1d'/><path d='M230 330L40 960M310 330L500 960M270 400v70M270 540v110M270 730v150' stroke='%239d7dff' stroke-width='10' fill='none'/><text x='270' y='220' text-anchor='middle' font-family='sans-serif' font-size='72' font-weight='bold' fill='%2322d3ee'>Neon Racer</text></svg>" alt="لعبة Neon Racer">
+                <div class="project-img-change-tip"><span>تغيير الصورة</span></div>
                 <input type="file" id="appImgInput" accept="image/*" hidden>
               </div>
-              <div class="project-content">
-                <h4>Neon Racer — لعبة سباق</h4>
-                <p>لعبة سباق بأجواء النيون لموبايلات أندرويد. حمّل التطبيق وثبّته وابدأ السباق.</p>
-                <div class="project-actions">
-                  <a href="app.apk" download="NeonRacer.apk" class="btn-visit">تنزيل التطبيق</a>
-                  <button type="button" class="btn-visit app-admin" id="appUploadBtn">رفع ملف التطبيق</button>
-                  <input type="file" id="appFileInput" hidden>
-                </div>
-              </div>
-            </article>
-          </div>
+              <button type="button" class="shot-add app-admin" id="addShotBtn">+ إضافة صور</button>
+              <input type="file" id="addShotInput" accept="image/*" multiple hidden>
+            </div>
+
+            <div class="store-about">
+              <h5>عن اللعبة</h5>
+              <p>لعبة سباق بأجواء النيون لموبايلات أندرويد. حمّل التطبيق وثبّته وابدأ السباق.</p>
+
+              <details class="store-steps">
+                <summary>طريقة التثبيت</summary>
+                <ol>
+                  <li>اضغط «تنزيل التطبيق» وانتظر انتهاء التحميل.</li>
+                  <li>افتح ملف NeonRacer.apk من التنزيلات.</li>
+                  <li>لو الموبايل طلب إذن، اسمح للمتصفح بتثبيت التطبيقات.</li>
+                  <li>اضغط «تثبيت» ثم «فتح».</li>
+                </ol>
+              </details>
+            </div>
+          </article>
         </section>
 
       </div>
@@ -2116,6 +2247,7 @@
         homePage.style.display = 'none';
         portfolioPage.style.display = 'block';
         window.scrollTo(0, 0);
+        if (location.hash !== '#portfolio') history.pushState(null, '', '#portfolio');
         // إعادة تشغيل ظهور العناصر داخل صفحة الأعمال
         portfolioPage.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('in'));
       }
@@ -2124,6 +2256,7 @@
         portfolioPage.style.display = 'none';
         homePage.style.display = 'block';
         window.scrollTo(0, 0);
+        if (location.hash === '#portfolio') history.pushState(null, '', location.pathname + location.search);
       }
 
       openPortfolioBtn.addEventListener('click', showPortfolio);
@@ -2134,6 +2267,15 @@
         }
       });
       backToHomeBtn.addEventListener('click', showHome);
+
+      /* رابط خاص لصفحة الأعمال: #portfolio */
+      function route() {
+        if (location.hash === '#portfolio') showPortfolio();
+        else if (portfolioPage.style.display === 'block') showHome();
+      }
+      window.addEventListener('popstate', route);
+      window.addEventListener('hashchange', route);
+      route();
 
       /* ==========================================
          فحص صحة روابط الصور المحفوظة
@@ -2447,7 +2589,7 @@
       appImgInput.addEventListener('change', () => {
         const file = appImgInput.files[0];
         if (!isAdmin() || !file) return;
-        compressImage(file, 1200, 750, 0.86, async (dataUrl) => {
+        compressImage(file, 720, 1280, 0.86, async (dataUrl) => {
           appImg.src = dataUrl;
           await saveToStorage(LS_APP_IMG, dataUrl);
           showToast('تم حفظ صورة اللعبة');
@@ -2488,6 +2630,106 @@
         }
         appUploadBtn.disabled = false;
         appUploadBtn.textContent = 'رفع ملف التطبيق';
+      });
+
+      /* ==========================================
+         أيقونة التطبيق
+         ========================================== */
+      const LS_APP_ICON = 'site_app_icon';
+      const appIconImg = document.getElementById('appIconImg');
+      const appIconInput = document.getElementById('appIconInput');
+
+      function setIcon(src) {
+        appIconImg.src = src;
+        appIconImg.hidden = false;
+      }
+      loadFromStorage(LS_APP_ICON).then((v) => { if (v) setIcon(v); });
+      document.getElementById('appIconBox').addEventListener('click', () => {
+        if (isAdmin()) appIconInput.click();
+      });
+      appIconInput.addEventListener('change', () => {
+        const file = appIconInput.files[0];
+        if (!isAdmin() || !file) return;
+        compressImage(file, 400, 400, 0.88, async (dataUrl) => {
+          setIcon(dataUrl);
+          await saveToStorage(LS_APP_ICON, dataUrl);
+          showToast('تم حفظ الأيقونة');
+        });
+        appIconInput.value = '';
+      });
+
+      /* ==========================================
+         صور التطبيق الإضافية
+         ========================================== */
+      const SHOTS_KEY = 'site_app_shots';
+      const SHOTS_URL = `${FIREBASE_URL}/siteMedia/${SHOTS_KEY}.json`;
+      const MAX_SHOTS = 8;
+      const appShots = document.getElementById('appShots');
+      const addShotBtn = document.getElementById('addShotBtn');
+      const addShotInput = document.getElementById('addShotInput');
+      let shots = [];
+
+      function renderShots() {
+        appShots.querySelectorAll('.extra-shot').forEach((el) => el.remove());
+        shots.forEach((src, i) => {
+          const box = document.createElement('div');
+          box.className = 'project-thumb shot extra-shot';
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = 'صورة من اللعبة';
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'shot-del app-admin';
+          del.setAttribute('aria-label', 'حذف الصورة');
+          del.textContent = '×';
+          del.addEventListener('click', () => {
+            if (!isAdmin() || !confirm('حذف الصورة؟')) return;
+            shots.splice(i, 1);
+            renderShots();
+            saveShots();
+          });
+          box.append(img, del);
+          appShots.insertBefore(box, addShotBtn);
+        });
+      }
+
+      async function loadShots() {
+        let best = null;
+        try { best = JSON.parse(localStorage.getItem(SHOTS_KEY)); } catch (e) {}
+        try {
+          const res = await fetch(SHOTS_URL);
+          const remote = res.ok ? await res.json() : null;
+          if (remote && remote.t && (!best || remote.t >= best.t)) best = remote;
+        } catch (e) {}
+        shots = Object.values((best && best.list) || {}).filter(isValidImageData);
+        renderShots();
+      }
+      const shotsReady = loadShots();
+
+      async function saveShots() {
+        const body = JSON.stringify({ t: Date.now(), list: shots });
+        let local = true, online = false;
+        try { localStorage.setItem(SHOTS_KEY, body); } catch (e) { local = false; }
+        try {
+          online = (await fetch(SHOTS_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body })).ok;
+        } catch (e) {}
+        showToast(online ? 'تم الحفظ' : local ? 'اتحفظ على الموبايل ده بس' : 'تعذر الحفظ');
+      }
+
+      addShotBtn.addEventListener('click', () => { if (isAdmin()) addShotInput.click(); });
+      addShotInput.addEventListener('change', async () => {
+        const files = Array.from(addShotInput.files);
+        addShotInput.value = '';
+        if (!isAdmin() || !files.length) return;
+        await shotsReady;
+        const room = MAX_SHOTS - shots.length;
+        if (room <= 0) return showToast('الحد الأقصى ' + MAX_SHOTS + ' صور');
+        for (const file of files.slice(0, room)) {
+          const dataUrl = await new Promise((done) => compressImage(file, 720, 1280, 0.82, done));
+          shots.push(dataUrl);
+          renderShots();
+        }
+        await saveShots();
       });
 
       /* ==========================================
