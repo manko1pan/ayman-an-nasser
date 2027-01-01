@@ -1649,6 +1649,10 @@
     .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .shot-add { align-items: center; justify-content: center; background: rgba(255,255,255,0.03); border-style: dashed; color: #7dd3fc; font-weight: 800; font-size: 0.85rem; }
     .shot-del { position: absolute; top: 6px; left: 6px; z-index: 6; width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(220, 38, 38, 0.92); color: #fff; font-size: 1.1rem; }
+
+    /* تطبيقات apps.json */
+    .store-card + .store-card { margin-top: 16px; }
+    .store-icon.plain { display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 900; color: #fff; }
   </style>
 </head>
 <body>
@@ -2731,6 +2735,118 @@
         }
         await saveShots();
       });
+
+      /* ==========================================
+         التطبيقات المنشورة من apps.json (بتظهر تلقائياً)
+         ========================================== */
+      const APP_ICONS = { khazna: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSIyMiIgZmlsbD0iIzBmM2QzZSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iNTAiIHI9IjI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNkOWE0NDEiIHN0cm9rZS13aWR0aD0iNyIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iNDUiIHI9IjciIGZpbGw9IiNkOWE0NDEiLz48cGF0aCBkPSJNNDYgNDhoOGwzIDE2SDQzeiIgZmlsbD0iI2Q5YTQ0MSIvPjwvc3ZnPgo=' };
+
+      const el = (tag, cls, text) => {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text) n.textContent = text;
+        return n;
+      };
+      // مسارات من نفس الموقع أو https فقط
+      const safePath = (v) => typeof v === 'string' && /^(https:\/\/|data:image\/|(?![a-z][a-z0-9+.-]*:|\/\/))./i.test(v);
+
+      function shotBox(src, name) {
+        const box = el('div', 'project-thumb shot');
+        const img = el('img');
+        img.src = src;
+        img.alt = 'صورة من ' + name;
+        img.loading = 'lazy';
+        box.append(img);
+        return box;
+      }
+
+      function buildAppCard(app) {
+        const name = String(app.name || app.id);
+        const card = el('article', 'project-card store-card');
+
+        const head = el('div', 'store-head');
+        const iconBox = el('div', 'store-icon');
+        const iconSrc = app.icon || APP_ICONS[app.id];
+        if (safePath(iconSrc)) {
+          const img = el('img');
+          img.src = iconSrc;
+          img.alt = 'أيقونة ' + name;
+          iconBox.append(img);
+        } else {
+          iconBox.classList.add('plain');
+          iconBox.textContent = name.charAt(0);
+        }
+        const title = el('div', 'store-title');
+        const h = el('h4', '', name);
+        h.dir = 'auto';
+        title.append(h, el('span', 'store-dev', 'manko1pan'));
+        head.append(iconBox, title);
+
+        const stats = el('ul', 'store-stats');
+        const stat = (value, label) => {
+          const li = el('li');
+          li.append(el('strong', '', value), el('span', '', label));
+          return li;
+        };
+        const version = stat('—', 'الإصدار');
+        stats.append(version, stat('Android', 'النظام'), stat('APK', 'نوع الملف'));
+
+        const actions = el('div', 'project-actions store-actions');
+        const link = el('a', 'btn-visit store-install', 'تنزيل التطبيق');
+        link.href = app.apk;
+        link.download = app.id + '.apk';
+        actions.append(link);
+
+        card.append(head, stats, actions);
+
+        const list = (Array.isArray(app.shots) ? app.shots : []).filter(safePath);
+        if (list.length) {
+          const row = el('div', 'shots');
+          list.forEach((src) => row.append(shotBox(src, name)));
+          card.append(row);
+        }
+
+        const about = el('div', 'store-about');
+        about.append(el('h5', '', 'عن التطبيق'), el('p', '', String(app.desc || '')));
+        card.append(about);
+
+        // رقم الإصدار من ملف update.json الموجود بجوار التطبيق
+        if (app.apk.includes('/')) {
+          fetch(app.apk.replace(/[^/]*$/, 'update.json'), { cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((u) => { if (u && u.version) version.firstChild.textContent = u.version; })
+            .catch(() => {});
+        }
+        return card;
+      }
+
+      async function loadApps() {
+        try {
+          const res = await fetch('apps.json?t=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) return;
+          const apps = await res.json();
+          const gameCard = document.getElementById('appThumb').closest('.store-card');
+          const grid = gameCard.parentElement;
+          let afterGame = false;
+          apps.forEach((app) => {
+            if (!app || !app.id) return;
+            if (app.id === 'neon-racer') {
+              // كارت اللعبة موجود بالفعل: نحدّث بياناته ونضيف صوره
+              afterGame = true;
+              if (app.name) gameCard.querySelector('.store-title h4').textContent = app.name;
+              if (app.desc) gameCard.querySelector('.store-about p').textContent = app.desc;
+              if (safePath(app.apk)) gameCard.querySelector('.store-install').setAttribute('href', app.apk);
+              (Array.isArray(app.shots) ? app.shots : []).filter(safePath).forEach((src) => {
+                appShots.insertBefore(shotBox(src, app.name || ''), addShotBtn);
+              });
+              return;
+            }
+            if (!safePath(app.apk)) return;
+            grid.insertBefore(buildAppCard(app), afterGame ? null : gameCard);
+          });
+        } catch (e) {}
+      }
+      loadApps();
 
       /* ==========================================
          معالجة تدوير الشاشة
