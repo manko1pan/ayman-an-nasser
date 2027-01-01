@@ -1560,8 +1560,6 @@
       .bg-orbs,body::after{display:none}
       .profile-top,.cover-badge,.cover-change-tip{backdrop-filter:none;-webkit-backdrop-filter:none}
     }
-    .app-admin { display: none !important; cursor: pointer; font-family: inherit; }
-    body.admin-unlocked .app-admin { display: inline-flex !important; }
 
     /* ==========================================================
        صفحة التطبيق على شكل متجر
@@ -1599,11 +1597,6 @@
     .store-actions .btn-visit { flex: 1 1 100%; justify-content: center; padding: 13px 22px; border: none; cursor: pointer; font-size: 0.95rem; }
     .store-actions .btn-visit svg { width: 18px; height: 18px; }
 
-    .project-thumb.store-banner {
-      width: auto; height: auto; aspect-ratio: 16 / 10;
-      margin: 0 22px; border-radius: 16px; border: 1px solid var(--line);
-    }
-    .store-banner::after { display: none; }
 
     .store-about { padding: 18px 22px 22px; }
     .store-about h5 { font-size: 0.98rem; font-weight: 800; color: #fff; margin-bottom: 6px; }
@@ -1632,27 +1625,11 @@
     /* أيقونة التطبيق */
     .store-icon { position: relative; overflow: hidden; }
     .store-icon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .store-icon img[hidden] { display: none; }
-    body.admin-unlocked .store-icon { cursor: pointer; }
-    body.admin-unlocked .store-icon::after {
-      content: "تغيير"; position: absolute; left: 0; right: 0; bottom: 0;
-      background: rgba(0, 0, 0, 0.75); color: #fff; font-size: 0.7rem; font-weight: 800; text-align: center;
-    }
 
-    /* معرض صور طويلة */
+    /* صور التطبيق: كاملة من غير قص */
     .shots { display: flex; gap: 12px; overflow-x: auto; padding: 0 22px 10px; scroll-snap-type: x proximity; scroll-padding: 0 22px; user-select: none; }
-    .shots .shot, .shot-add {
-      position: relative; flex: 0 0 160px; width: 160px; height: auto; aspect-ratio: 9 / 16;
-      border-radius: 14px; border: 1px solid var(--line); overflow: hidden; scroll-snap-align: start;
-    }
-    .shots .shot::after { display: none; }
-    .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .shot-add { align-items: center; justify-content: center; background: rgba(255,255,255,0.03); border-style: dashed; color: #7dd3fc; font-weight: 800; font-size: 0.85rem; }
-    .shot-del { position: absolute; top: 6px; left: 6px; z-index: 6; width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(220, 38, 38, 0.92); color: #fff; font-size: 1.1rem; }
-
-    /* تطبيقات apps.json */
-    .store-card + .store-card { margin-top: 16px; }
-    .store-icon.plain { display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 900; color: #fff; }
+    .shot { flex: 0 0 auto; scroll-snap-align: start; }
+    .shot img { display: block; height: 320px; width: auto; max-width: 75vw; object-fit: contain; border-radius: 14px; border: 1px solid var(--line); }
   </style>
 </head>
 <body>
@@ -2008,69 +1985,7 @@
             التطبيقات
           </h4>
 
-          <article class="project-card store-card">
-            <span class="glow" aria-hidden="true"></span>
-
-            <!-- رأس صفحة المتجر: الأيقونة والاسم -->
-            <div class="store-head">
-              <div class="store-icon" id="appIconBox" title="أيقونة التطبيق">
-                <svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M27 14 10 54M37 14l17 40" stroke="#a78bfa" stroke-width="4"/>
-                  <path d="M32 20v6M32 34v7M32 49v6" stroke="#22d3ee" stroke-width="4"/>
-                </svg>
-                <img id="appIconImg" alt="أيقونة Neon Racer" hidden>
-              </div>
-              <input type="file" id="appIconInput" accept="image/*" hidden>
-              <div class="store-title">
-                <h4 dir="ltr">Neon Racer</h4>
-                <span class="store-dev">manko1pan</span>
-                <small>لعبة سباق بأجواء النيون</small>
-              </div>
-            </div>
-
-            <ul class="store-stats">
-              <li><strong>سباق</strong><span>الفئة</span></li>
-              <li><strong>Android</strong><span>النظام</span></li>
-              <li><strong>APK</strong><span>نوع الملف</span></li>
-            </ul>
-
-            <div class="project-actions store-actions">
-              <a href="app.apk" download="NeonRacer.apk" class="btn-visit store-install">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M12 3v12M7 11l5 5 5-5M4 21h16"/>
-                </svg>
-                تنزيل التطبيق
-              </a>
-              <button type="button" class="btn-visit app-admin" id="appUploadBtn">رفع ملف التطبيق</button>
-              <input type="file" id="appFileInput" hidden>
-            </div>
-
-            <!-- صور اللعبة (طويلة زي المتجر، اسحب يمين وشمال) -->
-            <div class="shots" id="appShots">
-              <div class="project-thumb shot" id="appThumb" title="صورة اللعبة">
-                <img id="appImg" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 540 960'><rect width='540' height='960' fill='%23100d1d'/><path d='M230 330L40 960M310 330L500 960M270 400v70M270 540v110M270 730v150' stroke='%239d7dff' stroke-width='10' fill='none'/><text x='270' y='220' text-anchor='middle' font-family='sans-serif' font-size='72' font-weight='bold' fill='%2322d3ee'>Neon Racer</text></svg>" alt="لعبة Neon Racer">
-                <div class="project-img-change-tip"><span>تغيير الصورة</span></div>
-                <input type="file" id="appImgInput" accept="image/*" hidden>
-              </div>
-              <button type="button" class="shot-add app-admin" id="addShotBtn">+ إضافة صور</button>
-              <input type="file" id="addShotInput" accept="image/*" multiple hidden>
-            </div>
-
-            <div class="store-about">
-              <h5>عن اللعبة</h5>
-              <p>لعبة سباق بأجواء النيون لموبايلات أندرويد. حمّل التطبيق وثبّته وابدأ السباق.</p>
-
-              <details class="store-steps">
-                <summary>طريقة التثبيت</summary>
-                <ol>
-                  <li>اضغط «تنزيل التطبيق» وانتظر انتهاء التحميل.</li>
-                  <li>افتح ملف NeonRacer.apk من التنزيلات.</li>
-                  <li>لو الموبايل طلب إذن، اسمح للمتصفح بتثبيت التطبيقات.</li>
-                  <li>اضغط «تثبيت» ثم «فتح».</li>
-                </ol>
-              </details>
-            </div>
-          </article>
+          <div id="appsGrid"></div>
         </section>
 
       </div>
@@ -2577,169 +2492,10 @@
       });
 
       /* ==========================================
-         قسم التطبيق: الصورة ورفع الملف
-         ========================================== */
-      const LS_APP_IMG = 'site_app_image';
-      const appImg = document.getElementById('appImg');
-      const appImgInput = document.getElementById('appImgInput');
-      const appFileInput = document.getElementById('appFileInput');
-      const appUploadBtn = document.getElementById('appUploadBtn');
-      const isAdmin = () => document.body.classList.contains('admin-unlocked');
-
-      loadFromStorage(LS_APP_IMG).then((v) => { if (v) appImg.src = v; });
-      document.getElementById('appThumb').addEventListener('click', (e) => {
-        if (isAdmin() && e.target !== appImgInput) appImgInput.click();
-      });
-      appImgInput.addEventListener('change', () => {
-        const file = appImgInput.files[0];
-        if (!isAdmin() || !file) return;
-        compressImage(file, 720, 1280, 0.86, async (dataUrl) => {
-          appImg.src = dataUrl;
-          await saveToStorage(LS_APP_IMG, dataUrl);
-          showToast('تم حفظ صورة اللعبة');
-        });
-        appImgInput.value = '';
-      });
-
-      /* الرفع يتم على GitHub بمفتاح المالك، ولا يُكتب المفتاح داخل الكود */
-      const APK_API = 'https://api.github.com/repos/manko1pan/ayman-an-nasser/contents/app.apk';
-      appUploadBtn.addEventListener('click', () => { if (isAdmin()) appFileInput.click(); });
-      appFileInput.addEventListener('change', async () => {
-        const file = appFileInput.files[0];
-        appFileInput.value = '';
-        if (!isAdmin() || !file) return;
-        if (!/\.apk$/i.test(file.name)) return alert('اختر ملف بصيغة apk');
-        const token = localStorage.getItem('gh_token') || (prompt('الصق مفتاح GitHub (مرة واحدة على هذا الموبايل):') || '').trim();
-        if (!token) return;
-        appUploadBtn.disabled = true;
-        appUploadBtn.textContent = 'جارٍ الرفع...';
-        try {
-          const headers = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' };
-          const old = await fetch(APK_API, { headers, cache: 'no-store' });
-          if (!old.ok && old.status !== 404) throw old.status;
-          const sha = old.ok ? (await old.json()).sha : undefined;
-          const content = await new Promise((ok, no) => {
-            const r = new FileReader();
-            r.onload = () => ok(r.result.split(',')[1]);
-            r.onerror = no;
-            r.readAsDataURL(file);
-          });
-          const res = await fetch(APK_API, { method: 'PUT', headers, body: JSON.stringify({ message: 'تحديث التطبيق', content, sha }) });
-          if (!res.ok) throw res.status;
-          localStorage.setItem('gh_token', token);
-          alert('تم الرفع. انتظر دقيقتين ليظهر الملف الجديد.');
-        } catch (e) {
-          if (e === 401 || e === 403) localStorage.removeItem('gh_token');
-          alert('فشل الرفع (' + (e.message || e) + '). تأكد من المفتاح وصلاحياته.');
-        }
-        appUploadBtn.disabled = false;
-        appUploadBtn.textContent = 'رفع ملف التطبيق';
-      });
-
-      /* ==========================================
-         أيقونة التطبيق
-         ========================================== */
-      const LS_APP_ICON = 'site_app_icon';
-      const appIconImg = document.getElementById('appIconImg');
-      const appIconInput = document.getElementById('appIconInput');
-
-      function setIcon(src) {
-        appIconImg.src = src;
-        appIconImg.hidden = false;
-      }
-      loadFromStorage(LS_APP_ICON).then((v) => { if (v) setIcon(v); });
-      document.getElementById('appIconBox').addEventListener('click', () => {
-        if (isAdmin()) appIconInput.click();
-      });
-      appIconInput.addEventListener('change', () => {
-        const file = appIconInput.files[0];
-        if (!isAdmin() || !file) return;
-        compressImage(file, 400, 400, 0.88, async (dataUrl) => {
-          setIcon(dataUrl);
-          await saveToStorage(LS_APP_ICON, dataUrl);
-          showToast('تم حفظ الأيقونة');
-        });
-        appIconInput.value = '';
-      });
-
-      /* ==========================================
-         صور التطبيق الإضافية
-         ========================================== */
-      const SHOTS_KEY = 'site_app_shots';
-      const SHOTS_URL = `${FIREBASE_URL}/siteMedia/${SHOTS_KEY}.json`;
-      const MAX_SHOTS = 8;
-      const appShots = document.getElementById('appShots');
-      const addShotBtn = document.getElementById('addShotBtn');
-      const addShotInput = document.getElementById('addShotInput');
-      let shots = [];
-
-      function renderShots() {
-        appShots.querySelectorAll('.extra-shot').forEach((el) => el.remove());
-        shots.forEach((src, i) => {
-          const box = document.createElement('div');
-          box.className = 'project-thumb shot extra-shot';
-          const img = document.createElement('img');
-          img.src = src;
-          img.alt = 'صورة من اللعبة';
-          const del = document.createElement('button');
-          del.type = 'button';
-          del.className = 'shot-del app-admin';
-          del.setAttribute('aria-label', 'حذف الصورة');
-          del.textContent = '×';
-          del.addEventListener('click', () => {
-            if (!isAdmin() || !confirm('حذف الصورة؟')) return;
-            shots.splice(i, 1);
-            renderShots();
-            saveShots();
-          });
-          box.append(img, del);
-          appShots.insertBefore(box, addShotBtn);
-        });
-      }
-
-      async function loadShots() {
-        let best = null;
-        try { best = JSON.parse(localStorage.getItem(SHOTS_KEY)); } catch (e) {}
-        try {
-          const res = await fetch(SHOTS_URL);
-          const remote = res.ok ? await res.json() : null;
-          if (remote && remote.t && (!best || remote.t >= best.t)) best = remote;
-        } catch (e) {}
-        shots = Object.values((best && best.list) || {}).filter(isValidImageData);
-        renderShots();
-      }
-      const shotsReady = loadShots();
-
-      async function saveShots() {
-        const body = JSON.stringify({ t: Date.now(), list: shots });
-        let local = true, online = false;
-        try { localStorage.setItem(SHOTS_KEY, body); } catch (e) { local = false; }
-        try {
-          online = (await fetch(SHOTS_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body })).ok;
-        } catch (e) {}
-        showToast(online ? 'تم الحفظ' : local ? 'اتحفظ على الموبايل ده بس' : 'تعذر الحفظ');
-      }
-
-      addShotBtn.addEventListener('click', () => { if (isAdmin()) addShotInput.click(); });
-      addShotInput.addEventListener('change', async () => {
-        const files = Array.from(addShotInput.files);
-        addShotInput.value = '';
-        if (!isAdmin() || !files.length) return;
-        await shotsReady;
-        const room = MAX_SHOTS - shots.length;
-        if (room <= 0) return showToast('الحد الأقصى ' + MAX_SHOTS + ' صور');
-        for (const file of files.slice(0, room)) {
-          const dataUrl = await new Promise((done) => compressImage(file, 720, 1280, 0.82, done));
-          shots.push(dataUrl);
-          renderShots();
-        }
-        await saveShots();
-      });
-
-      /* ==========================================
          التطبيقات المنشورة من apps.json (بتظهر تلقائياً)
          ========================================== */
-      const APP_ICONS = { khazna: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSIyMiIgZmlsbD0iIzBmM2QzZSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iNTAiIHI9IjI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNkOWE0NDEiIHN0cm9rZS13aWR0aD0iNyIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iNDUiIHI9IjciIGZpbGw9IiNkOWE0NDEiLz48cGF0aCBkPSJNNDYgNDhoOGwzIDE2SDQzeiIgZmlsbD0iI2Q5YTQ0MSIvPjwvc3ZnPgo=' };
+      const appsGrid = document.getElementById('appsGrid');
+      const HIDDEN_APPS = ['neon-racer'];
 
       const el = (tag, cls, text) => {
         const n = document.createElement(tag);
@@ -2751,7 +2507,7 @@
       const safePath = (v) => typeof v === 'string' && /^(https:\/\/|data:image\/|(?![a-z][a-z0-9+.-]*:|\/\/))./i.test(v);
 
       function shotBox(src, name) {
-        const box = el('div', 'project-thumb shot');
+        const box = el('div', 'shot');
         const img = el('img');
         img.src = src;
         img.alt = 'صورة من ' + name;
@@ -2766,10 +2522,9 @@
 
         const head = el('div', 'store-head');
         const iconBox = el('div', 'store-icon');
-        const iconSrc = app.icon || APP_ICONS[app.id];
-        if (safePath(iconSrc)) {
+        if (safePath(app.icon)) {
           const img = el('img');
-          img.src = iconSrc;
+          img.src = app.icon;
           img.alt = 'أيقونة ' + name;
           iconBox.append(img);
         } else {
@@ -2788,8 +2543,7 @@
           li.append(el('strong', '', value), el('span', '', label));
           return li;
         };
-        const version = stat('—', 'الإصدار');
-        stats.append(version, stat('Android', 'النظام'), stat('APK', 'نوع الملف'));
+        stats.append(stat(String(app.ver || '—'), 'الإصدار'), stat('Android', 'النظام'), stat('APK', 'نوع الملف'));
 
         const actions = el('div', 'project-actions store-actions');
         const link = el('a', 'btn-visit store-install', 'تنزيل التطبيق');
@@ -2810,41 +2564,25 @@
         about.append(el('h5', '', 'عن التطبيق'), el('p', '', String(app.desc || '')));
         card.append(about);
 
-        // رقم الإصدار من ملف update.json الموجود بجوار التطبيق
-        if (app.apk.includes('/')) {
-          fetch(app.apk.replace(/[^/]*$/, 'update.json'), { cache: 'no-store' })
-            .then((r) => (r.ok ? r.json() : null))
-            .then((u) => { if (u && u.version) version.firstChild.textContent = u.version; })
-            .catch(() => {});
-        }
         return card;
+      }
+
+      function showAppsMessage(text) {
+        appsGrid.replaceChildren(el('div', 'empty-state', text));
       }
 
       async function loadApps() {
         try {
           const res = await fetch('apps.json?t=' + Date.now(), { cache: 'no-store' });
-          if (!res.ok) return;
-          const apps = await res.json();
-          const gameCard = document.getElementById('appThumb').closest('.store-card');
-          const grid = gameCard.parentElement;
-          let afterGame = false;
-          apps.forEach((app) => {
-            if (!app || !app.id) return;
-            if (app.id === 'neon-racer') {
-              // كارت اللعبة موجود بالفعل: نحدّث بياناته ونضيف صوره
-              afterGame = true;
-              if (app.name) gameCard.querySelector('.store-title h4').textContent = app.name;
-              if (app.desc) gameCard.querySelector('.store-about p').textContent = app.desc;
-              if (safePath(app.apk)) gameCard.querySelector('.store-install').setAttribute('href', app.apk);
-              (Array.isArray(app.shots) ? app.shots : []).filter(safePath).forEach((src) => {
-                appShots.insertBefore(shotBox(src, app.name || ''), addShotBtn);
-              });
-              return;
-            }
-            if (!safePath(app.apk)) return;
-            grid.insertBefore(buildAppCard(app), afterGame ? null : gameCard);
-          });
-        } catch (e) {}
+          if (!res.ok) throw res.status;
+          const cards = (await res.json())
+            .filter((app) => app && app.id && !HIDDEN_APPS.includes(app.id) && safePath(app.apk))
+            .map(buildAppCard);
+          if (cards.length) appsGrid.replaceChildren(...cards);
+          else showAppsMessage('لا توجد تطبيقات حالياً');
+        } catch (e) {
+          showAppsMessage('تعذر تحميل التطبيقات، حدّث الصفحة');
+        }
       }
       loadApps();
 
